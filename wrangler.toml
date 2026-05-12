@@ -1,0 +1,28 @@
+name = "mac-studio-watcher"
+main = "src/index.ts"
+compatibility_date = "2025-10-01"
+
+# Poll every minute. Free tier supports this.
+# If you want to back off, use "*/2 * * * *" or "*/5 * * * *".
+[triggers]
+crons = ["* * * * *"]
+
+# KV namespace for tracking notification state.
+# Create with: wrangler kv:namespace create MAC_STUDIO_WATCHER_KV
+# Then paste the returned id below.
+[[kv_namespaces]]
+binding = "MAC_STUDIO_WATCHER_KV"
+id = "281bd13921944307bcf0c45c9d763878"
+
+# Optional: require specific spec keywords in the page HTML before notifying.
+# Leave commented out to notify on ANY Mac Studio inventory.
+# Examples:
+#   - "M2 Max"           → only M2 Max models
+#   - "M2 Max,64GB"      → must contain both strings
+#   - "M4 Max,128GB,2TB" → must contain all three
+# [vars]
+# REQUIRED_KEYWORDS = "M2 Max,64GB"
+
+# Secrets — set these with `wrangler secret put <NAME>`:
+#   PUSHOVER_USER_KEY    (from https://pushover.net dashboard after signup)
+#   PUSHOVER_APP_TOKEN   (from creating an Application at https://pushover.net/apps/build)
