@@ -27,7 +27,7 @@ export interface Env {
 
 const WATCH_URL = 'https://www.apple.com/shop/refurbished/mac/mac-studio';
 const STATE_KEY = 'mac-studio-notified';
-const COOLDOWN_SECONDS = 60 * 60 * 6; // 6h — prevents spam if page flaps in/out
+const COOLDOWN_SECONDS = 60 * 5; // 5min — prevents spam if page flaps in/out
 
 export default {
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
@@ -95,6 +95,17 @@ async function checkInventory(env: Env): Promise<CheckResult> {
 
   const inStock = urlIndicatesStock && keywordCheckPassed;
   const alreadyNotified = await env.MAC_STUDIO_WATCHER_KV.get(STATE_KEY);
+
+  console.log(JSON.stringify({
+    checkedAt,
+    finalUrl,
+    status: res.status,
+    redirected: res.redirected,
+    cfCacheStatus: res.headers.get('cf-cache-status'),
+    age: res.headers.get('age'),
+    inStock,
+    alreadyNotified: !!alreadyNotified,
+  }));
 
   // Stock present, haven't notified yet → send push
   if (inStock && !alreadyNotified) {
